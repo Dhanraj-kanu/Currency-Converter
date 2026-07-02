@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Currency Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 35px 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+            color: #fff;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 18px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .amount-input:focus {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        }
+
+        .amount-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Custom Dropdown Styles */
+        .custom-select-wrapper {
+            position: relative;
+            user-select: none;
+        }
+
+        .custom-select {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .custom-select:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .flag {
+            width: 28px;
+            height: 20px;
+            border-radius: 3px;
+            object-fit: cover;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .arrow {
+            width: 12px;
+            height: 12px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(45deg);
+            transition: transform 0.3s ease;
+        }
+
+        .custom-select-wrapper.open .arrow {
+            transform: rotate(-135deg);
+        }
+
+        .custom-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .custom-select-wrapper.open .custom-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .search-box-container {
+            padding: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            background: #fff;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            color: #333;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-box:focus {
+            border-color: #23a6d5;
+        }
+
+        .options-list {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar Styling */
+        .options-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .options-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .options-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #333;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            background: rgba(35, 166, 213, 0.1);
+        }
+
+        .option.selected {
+            background: rgba(35, 166, 213, 0.15);
+            color: #23a6d5;
+            font-weight: 600;
+        }
+
+        .swap-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .swap-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1) rotate(180deg);
+        }
+
+        .swap-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .result-rate {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .error-msg {
+            color: #ff8a8a;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            padding: 15px;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Currency Converter</h2>
+        
+        <div class="input-group">
+            <label>Amount</label>
+            <input type="number" id="amount" class="amount-input" value="1" min="0" placeholder="0.00">
+        </div>
+
+        <div class="input-group">
+            <label>From</label>
+            <div class="custom-select-wrapper" id="fromWrapper">
+                <div class="custom-select" onclick="toggleDropdown('fromWrapper')">
+                    <div class="custom-select-trigger">
+                        <img class="flag" src="https://flagcdn.com/w40/us.png" id="fromFlag">
+                        <span id="fromText">United States Dollar (USD)</span>
+                    </div>
+                    <div class="arrow"></div>
+                </div>
+                <div class="custom-options">
+                    <div class="search-box-container">
+                        <input type="text" class="search-box" placeholder="Search currency..." oninput="filterOptions('fromWrapper', this.value)">
+                    </div>
+                    <div class="options-list" id="fromList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="swap-btn" onclick="swapCurrencies()" title="Swap Currencies">
+            <svg viewBox="0 0 24 24">
+                <path d="M7 10h14v2H7v3l-5-4 5-4v3zm10 4H3v-2h14v-3l5 4-5 4v-3z"/>
+            </svg>
+        </div>
+
+        <div class="input-group">
+            <label>To</label>
+            <div class="custom-select-wrapper" id="toWrapper">
+                <div class="custom-select" onclick="toggleDropdown('toWrapper')">
+                    <div class="custom-select-trigger">
+                        <img class="flag" src="https://flagcdn.com/w40/eu.png" id="toFlag">
+                        <span id="toText">Euro (EUR)</span>
+                    </div>
+                    <div class="arrow"></div>
+                </div>
+                <div class="custom-options">
+                    <div class="search-box-container">
+                        <input type="text" class="search-box" placeholder="Search currency..." oninput="filterOptions('toWrapper', this.value)">
+                    </div>
+                    <div class="options-list" id="toList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-amount" id="resultAmount">--</div>
+            <div class="result-rate" id="resultRate">Fetching live rates...</div>
+        </div>
+    </div>
+
+    <script>
+        const currencyList = {
+            "USD": { name: "United States Dollar", code: "us" },
+            "EUR": { name: "Euro", code: "eu" },
+            "GBP": { name: "British Pound", code: "gb" },
+            "JPY": { name: "Japanese Yen", code: "jp" },
+            "INR": { name: "Indian Rupee", code: "in" },
+            "AUD": { name: "Australian Dollar", code: "au" },
+            "CAD": { name: "Canadian Dollar", code: "ca" },
+            "CNY": { name: "Chinese Yuan", code: "cn" },
+            "BRL": { name: "Brazilian Real", code: "br" },
+            "ZAR": { name: "South African Rand", code: "za" },
+            "SGD": { name: "Singapore Dollar", code: "sg" },
+            "KRW": { name: "South Korean Won", code: "kr" },
+            "RUB": { name: "Russian Ruble", code: "ru" },
+            "MXN": { name: "Mexican Peso", code: "mx" },
+            "HKD": { name: "Hong Kong Dollar", code: "hk" },
+            "PKR": { name: "Pakistani Rupee", code: "pk" },
+            "AED": { name: "UAE Dirham", code: "ae" },
+            "AFN": { name: "Afghan Afghani", code: "af" },
+            "ALL": { name: "Albanian Lek", code: "al" },
+            "AMD": { name: "Armenian Dram", code: "am" },
+            "ANG": { name: "Neth. Antillean Guilder", code: "an" },
+            "AOA": { name: "Angolan Kwanza", code: "ao" },
+            "ARS": { name: "Argentine Peso", code: "ar" },
+            "AZN": { name: "Azerbaijani Manat", code: "az" },
+            "BAM": { name: "Bosnia-Herzegovina Mark", code: "ba" },
+            "BBD": { name: "Barbadian Dollar", code: "bb" },
+            "BDT": { name: "Bangladeshi Taka", code: "bd" },
+            "BGN": { name: "Bulgarian Lev", code: "bg" },
+            "BHD": { name: "Bahraini Dinar", code: "bh" },
+            "BIF": { name: "Burundian Franc", code: "bi" },
+            "BMD": { name: "Bermudian Dollar", code: "bm" },
+            "BND": { name: "Brunei Dollar", code: "bn" },
+            "BOB": { name: "Bolivian Boliviano", code: "bo" },
+            "BSD": { name: "Bahamian Dollar", code: "bs" },
+            "BWP": { name: "Botswana Pula", code: "bw" },
+            "BYN": { name: "Belarusian Ruble", code: "by" },
+            "BZD": { name: "Belize Dollar", code: "bz" },
+            "CDF": { name: "Congolese Franc", code: "cd" },
+            "CHF": { name: "Swiss Franc", code: "ch" },
+            "CLP": { name: "Chilean Peso", code: "cl" },
+            "COP": { name: "Colombian Peso", code: "co" },
+            "CRC": { name: "Costa Rican Colón", code: "cr" },
+            "CUP": { name: "Cuban Peso", code: "cu" },
+            "CVE": { name: "Cape Verdean Escudo", code: "cv" },
+            "CZK": { name: "Czech Koruna", code: "cz" },
+            "DJF": { name: "Djiboutian Franc", code: "dj" },
+            "DKK": { name: "Danish Krone", code: "dk" },
+            "DOP": { name: "Dominican Peso", code: "do" },
+            "DZD": { name: "Algerian Dinar", code: "dz" },
+            "EGP": { name: "Egyptian Pound", code: "eg" },
+            "ETB": { name: "Ethiopian Birr", code: "et" },
+            "FJD": { name: "Fijian Dollar", code: "fj" },
+            "GEL": { name: "Georgian Lari", code: "ge" },
+            "GHS": { name: "Ghanaian Cedi", code: "gh" },
+            "GMD": { name: "Gambian Dalasi", code: "gm" },
+            "GNF": { name: "Guinean Franc", code: "gn" },
+            "GTQ": { name: "Guatemalan Quetzal", code: "gt" },
+            "GYD": { name: "Guyanaese Dollar", code: "gy" },
+            "HNL": { name: "Honduran Lempira", code: "hn" },
+            "HRK": { name: "Croatian Kuna", code: "hr" },
+            "HTG": { name: "Haitian Gourde", code: "ht" },
+            "HUF": { name: "Hungarian Forint", code: "hu" },
+            "IDR": { name: "Indonesian Rupiah", code: "id" },
+            "ILS": { name: "Israeli New Shekel", code: "il" },
+            "IQD": { name: "Iraqi Dinar", code: "iq" },
+            "IRR": { name: "Iranian Rial", code: "ir" },
+            "ISK": { name: "Icelandic Króna", code: "is" },
+            "JMD": { name: "Jamaican Dollar", code: "jm" },
+            "JOD": { name: "Jordanian Dinar", code: "jo" },
+            "KES": { name: "Kenyan Shilling", code: "ke" },
+            "KGS": { name: "Kyrgystani Som", code: "kg" },
+            "KHR": { name: "Cambodian Riel", code: "kh" },
+            "KMF": { name: "Comorian Franc", code: "km" },
+            "KWD": { name: "Kuwaiti Dinar", code: "kw" },
+            "KZT": { name: "Kazakhstani Tenge", code: "kz" },
+            "LAK": { name: "Laotian Kip", code: "la" },
+            "LBP": { name: "Lebanese Pound", code: "lb" },
+            "LKR": { name: "Sri Lankan Rupee", code: "lk" },
+            "LRD": { name: "Liberian Dollar", code: "lr" },
+            "LSL": { name: "Lesotho Loti", code: "ls" },
+            "LYD": { name: "Libyan Dinar", code: "ly" },
+            "MAD": { name: "Moroccan Dirham", code: "ma" },
+            "MDL": { name: "Moldovan Leu", code: "md" },
+            "MGA": { name: "Malagasy Ariary", code: "mg" },
+            "MKD": { name: "Macedonian Denar", code: "mk" },
+            "MMK": { name: "Myanmar Kyat", code: "mm" },
+            "MNT": { name: "Mongolian Tugrik", code: "mn" },
+            "MOP": { name: "Macanese Pataca", code: "mo" },
+            "MRU": { name: "Mauritanian Ouguiya", code: "mr" },
+            "MUR": { name: "Mauritian Rupee", code: "mu" },
+            "MVR": { name: "Maldivian Rufiyaa", code: "mv" },
+            "MWK": { name: "Malawian Kwacha", code: "mw" },
+            "MYR": { name: "Malaysian Ringgit", code: "my" },
+            "MZN": { name: "Mozambican Metical", code: "mz" },
+            "NAD": { name: "Namibian Dollar", code: "na" },
+            "NGN": { name: "Nigerian Naira", code: "ng" },
+            "NIO": { name: "Nicaraguan Córdoba", code: "ni" },
+            "NOK": { name: "Norwegian Krone", code: "no" },
+            "NPR": { name: "Nepalese Rupee", code: "np" },
+            "NZD": { name: "New Zealand Dollar", code: "nz" },
+            "OMR": { name: "Omani Rial", code: "om" },
+            "PAB": { name: "Panamanian Balboa", code: "pa" },
+            "PEN": { name: "Peruvian Sol", code: "pe" },
+            "PGK": { name: "Papua New Guinean Kina", code: "pg" },
+            "PHP": { name: "Philippine Peso", code: "ph" },
+            "PLN": { name: "Polish Zloty", code: "pl" },
+            "PYG": { name: "Paraguayan Guarani", code: "py" },
+            "QAR": { name: "Qatari Rial", code: "qa" },
+            "RON": { name: "Romanian Leu", code: "ro" },
+            "RSD": { name: "Serbian Dinar", code: "rs" },
+            "RWF": { name: "Rwandan Franc", code: "rw" },
+            "SAR": { name: "Saudi Riyal", code: "sa" },
+            "SBD": { name: "Solomon Islands Dollar", code: "sb" },
+            "SCR": { name: "Seychellois Rupee", code: "sc" },
+            "SDG": { name: "Sudanese Pound", code: "sd" },
+            "SEK": { name: "Swedish Krona", code: "se" },
+            "THB": { name: "Thai Baht", code: "th" },
+            "TJS": { name: "Tajikistani Somoni", code: "tj" },
+            "TMT": { name: "Turkmenistani Manat", code: "tm" },
+            "TND": { name: "Tunisian Dinar", code: "tn" },
+            "TOP": { name: "Tongan Pa'anga", code: "to" },
+            "TRY": { name: "Turkish Lira", code: "tr" },
+            "TTD": { name: "Trinidad & Tobago Dollar", code: "tt" },
+            "TWD": { name: "New Taiwan Dollar", code: "tw" },
+            "TZS": { name: "Tanzanian Shilling", code: "tz" },
+            "UAH": { name: "Ukrainian Hryvnia", code: "ua" },
+            "UGX": { name: "Ugandan Shilling", code: "ug" },
+            "UYU": { name: "Uruguayan Peso", code: "uy" },
+            "UZS": { name: "Uzbekistani Som", code: "uz" },
+            "VES": { name: "Venezuelan Bolívar", code: "ve" },
+            "VND": { name: "Vietnamese Dong", code: "vn" },
+            "VUV": { name: "Vanuatu Vatu", code: "vu" },
+            "WST": { name: "Samoan Tala", code: "ws" },
+            "XAF": { name: "Central African CFA Franc", code: "cf" },
+            "XCD": { name: "East Caribbean Dollar", code: "ag" },
+            "XOF": { name: "West African CFA Franc", code: "sn" },
+            "XPF": { name: "CFP Franc", code: "pf" },
+            "YER": { name: "Yemeni Rial", code: "ye" },
+            "ZMW": { name: "Zambian Kwacha", code: "zm" },
+            "ZWL": { name: "Zimbabwean Dollar", code: "zw" }
+        };
+
+        // State
+        let fromCurrency = "USD";
+        let toCurrency = "EUR";
+        const sortedCodes = Object.keys(currencyList).sort((a, b) => {
+            return currencyList[a].name.localeCompare(currencyList[b].name);
+        });
+
+        // Initialize Options
+        function renderOptions(wrapperId, filterText = "") {
+            const listElement = document.getElementById(wrapperId === 'fromWrapper' ? 'fromList' : 'toList');
+            const currentSelected = wrapperId === 'fromWrapper' ? fromCurrency : toCurrency;
+            
+            listElement.innerHTML = "";
+            let matched = 0;
+
+            for (let code of sortedCodes) {
+                let name = currencyList[code].name;
+                let text = `${name} (${code})`;
+                
+                if (text.toLowerCase().includes(filterText.toLowerCase())) {
+                    matched++;
+                    let option = document.createElement("div");
+                    option.className = `option ${code === currentSelected ? 'selected' : ''}`;
+                    option.innerHTML = `
+                        <img class="flag" src="https://flagcdn.com/w40/${currencyList[code].code}.png" loading="lazy">
+                        <span>${text}</span>
+                    `;
+                    option.onclick = (e) => {
+                        e.stopPropagation();
+                        selectCurrency(wrapperId, code);
+                    };
+                    listElement.appendChild(option);
+                }
+            }
+
+            if (matched === 0) {
+                listElement.innerHTML = `<div class="no-results">No currencies found</div>`;
+            }
+        }
+
+        function toggleDropdown(wrapperId) {
+            const wrapper = document.getElementById(wrapperId);
+            const isOpen = wrapper.classList.contains('open');
+            
+            // Close all
+            document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+                w.classList.remove('open');
+            });
+
+            if (!isOpen) {
+                wrapper.classList.add('open');
+                // Focus search input
+                const searchBox = wrapper.querySelector('.search-box');
+                searchBox.value = ""; // Reset search
+                renderOptions(wrapperId); // Reset list
+                setTimeout(() => searchBox.focus(), 50);
+            }
+        }
+
+        function filterOptions(wrapperId, text) {
+            renderOptions(wrapperId, text);
+        }
+
+        function selectCurrency(wrapperId, code) {
+            if (wrapperId === 'fromWrapper') {
+                fromCurrency = code;
+                document.getElementById('fromFlag').src = `https://flagcdn.com/w40/${currencyList[code].code}.png`;
+                document.getElementById('fromText').innerText = `${currencyList[code].name} (${code})`;
+            } else {
+                toCurrency = code;
+                document.getElementById('toFlag').src = `https://flagcdn.com/w40/${currencyList[code].code}.png`;
+                document.getElementById('toText').innerText = `${currencyList[code].name} (${code})`;
+            }
+
+            document.getElementById(wrapperId).classList.remove('open');
+            renderOptions(wrapperId); // Re-render to update 'selected' class
+            convertCurrency();
+        }
+
+        function swapCurrencies() {
+            const temp = fromCurrency;
+            selectCurrency('fromWrapper', toCurrency);
+            selectCurrency('toWrapper', temp);
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-select-wrapper')) {
+                document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+            }
+        });
+
+        const amountInput = document.getElementById("amount");
+        const resultAmount = document.getElementById("resultAmount");
+        const resultRate = document.getElementById("resultRate");
+
+        async function convertCurrency() {
+            let amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount < 0) amount = 0;
+
+            // Loading state
+            resultAmount.innerHTML = `<div class="spinner"></div>`;
+            resultRate.innerText = "Fetching live rates...";
+            resultRate.style.color = "rgba(255, 255, 255, 0.7)";
+
+            try {
+                let apiUrl = `https://api.exchangerate-api.com/v4/latest/${fromCurrency}`;
+                let response = await fetch(apiUrl);
+                
+                if (!response.ok) throw new Error("API request failed");
+                
+                let data = await response.json();
+                let rate = data.rates[toCurrency];
+                
+                if (rate === undefined) throw new Error(`Cannot convert to ${toCurrency}`);
+
+                let convertedAmount = (amount * rate).toFixed(2);
+                
+                // Add commas for large numbers formatting
+                let formattedResult = parseFloat(convertedAmount).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                resultAmount.innerText = `${formattedResult} ${toCurrency}`;
+                resultRate.innerText = `1 ${fromCurrency} = ${rate.toFixed(4)} ${toCurrency}`;
+            } catch (error) {
+                resultAmount.innerText = "--";
+                resultRate.innerHTML = `<span class="error-msg">⚠️ Unable to fetch live rates. Please check your connection.</span>`;
+            }
+        }
+
+        amountInput.addEventListener("input", () => {
+            clearTimeout(window.convertTimeout);
+            window.convertTimeout = setTimeout(convertCurrency, 400); // Debounce input
+        });
+
+        // Initial setup
+        renderOptions('fromWrapper');
+        renderOptions('toWrapper');
+        convertCurrency();
+    </script>
+</body>
+</html>
